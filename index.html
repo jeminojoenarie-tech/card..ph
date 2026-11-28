@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>jeloo37</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #ffffff;
+      background: radial-gradient(circle at top, #182638 0%, #090b10 100%);
+    }
+    .card {
+      width: 100%;
+      max-width: 390px;
+      background: rgba(16, 20, 30, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 26px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+    }
+    .spotify-wrap {
+      background: rgba(29, 185, 84, 0.10);
+      border: 1px solid rgba(29, 185, 84, 0.30);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .spotify-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .spotify-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #6ee7b7;
+    }
+    .spotify-frame {
+      width: 100%;
+      height: 152px;
+      border: 0;
+      border-radius: 12px;
+      display: block;
+      background: #121212;
+    }
+    .profile-wrap {
+      width: 92px;
+      height: 92px;
+      margin: 14px auto 10px;
+    }
+    .avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1db954, #3b82f6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 30px;
+      font-weight: 800;
+      overflow: hidden;
+      border: 3px solid rgba(255, 255, 255, 0.24);
+    }
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .photo-btn {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      color: #6ee7b7;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    #photoInput {
+      display: none;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.09);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    p.bio {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .btn span.tag {
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 400;
+    }
+    .footer {
+      margin-top: 20px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="spotify-wrap">
+      <div class="spotify-top">
+        <span class="spotify-label">Spotify Song</span>
+      </div>
+
+      <iframe
+        class="spotify-frame"
+        src="https://open.spotify.com/embed/track/2dm7ArLFv7RoMo6jd9ftdB?utm_source=generator"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy"
+      ></iframe>
+    </div>
+
+    <div class="profile-wrap">
+      <div class="avatar">
+        <span id="avatarInitials">J37</span>
+        <img id="avatarImg" alt="Profile Photo" />
+      </div>
+    </div>
+    <label class="photo-btn" for="photoInput">Change Profile Photo</label>
+    <input type="file" id="photoInput" accept="image/*" />
+
+    <h1>@jeloo37</h1>
+    <div class="badge">Official Profile</div>
+    <p class="bio">Welcome to my profile! Tap any link below to connect.</p>
+
+    <div class="links">
+      <a class="btn" href="https://www.facebook.com/share/1A6tmvKxEK/?mibextid=wwXIfr" target="_blank">
+        <span>Facebook</span>
+        <span class="tag">Open &rarr;</span>
+      </a>
+
+      <a class="btn" href="https://www.instagram.com/jeloo37?knvt=eWwxYjZ5MmMwZzRn&utm_source=qr" target="_blank">
+        <span>Instagram</span>
+        <span class="tag">@jeloo37 &rarr;</span>
+      </a>
+
+      <a class="btn" href="https://www.tiktok.com/@jemmm063?_r=1&_t=ZS-9BmkaclLE5G" target="_blank">
+        <span>TikTok</span>
+        <span class="tag">@jemmm063 &rarr;</span>
+      </a>
+
+      <a class="btn" href="https://youtube.com/@jneditsph.?si=5xYeDuZ1eo5PKzB_" target="_blank">
+        <span>YouTube</span>
+        <span class="tag">@jneditsph &rarr;</span>
+      </a>
+    </div>
+
+    <div class="footer">@jeloo37</div>
+  </div>
+
+  <script>
+    const photoInput = document.getElementById("photoInput");
+    const avatarImg = document.getElementById("avatarImg");
+    const avatarInitials = document.getElementById("avatarInitials");
+
+    photoInput.addEventListener("change", function () {
+      const file = this.files && this.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        avatarImg.src = ev.target.result;
+        avatarImg.style.display = "block";
+        avatarInitials.style.display = "none";
+      };
+      reader.readAsDataURL(file);
+    });
+  </script>
+</body>
+</html>
