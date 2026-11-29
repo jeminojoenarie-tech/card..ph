@@ -13,7 +13,6 @@
       --glass-highlight: rgba(255, 255, 255, 0.28);
       --text-main: #f8fafc;
       --text-sub: rgba(248, 250, 252, 0.68);
-      --verified: #1877f2;
       --heart-red: #ff3040;
     }
 
@@ -406,16 +405,15 @@
       <p class="profile-handle">@jjemino</p>
 
       <div class="meta-pills">
-        <span class="meta-pill" id="viewsPill">Views: 0</span>
+        <span class="meta-pill" id="viewsPill">Views: ...</span>
         <span class="meta-pill">09519732494</span>
       </div>
 
-      <!-- IG-style line heart -> red heart when active, toggleable to cancel/unheart -->
       <button class="heart-pill-btn" id="heartBtn" type="button" aria-label="Heart">
         <svg class="heart-svg" id="heartSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
         </svg>
-        <span id="heartCount">0</span>
+        <span id="heartCount">...</span>
       </button>
 
       <div class="action-row">
@@ -529,10 +527,11 @@
 
   <script>
     const SPOTIFY_TRACK_ID = "2G3Tmfv1s1CP8nsdzVoEJw";
-    const COUNTER_NS = "jeminojoenarie_jj_card_sync_v1";
+    // Bagong namespace para magsimula nang malinis sa 0 at hindi maghalo sa lumang test values
+    const COUNTER_NS = "jeminojoenarie_jj_card_clean_v2";
     const VIEW_KEY = "views";
     const HEART_KEY = "hearts";
-    const HEARTED_KEY = "jj_hearted_toggle_v1";
+    const HEARTED_KEY = "jj_hearted_v2";
 
     const splash = document.getElementById("splash");
     const profilePage = document.getElementById("profilePage");
@@ -544,6 +543,8 @@
     const heartSvg = document.getElementById("heartSvg");
     const heartCountEl = document.getElementById("heartCount");
     const shareBtn = document.getElementById("shareBtn");
+
+    let busyHeart = false;
 
     function triggerBlinkChime() {
       blinkOverlay.classList.add("flash");
@@ -592,62 +593,79 @@
     }
 
     async function counterApi(path) {
-      const res = await fetch(`https://api.counterapi.dev/v1/${COUNTER_NS}/${path}`, {
-        cache: "no-store"
-      });
-      if (!res.ok) throw new Error("Counter failed");
-      const data = await res.json();
-      if (typeof data.count === "number") return Math.max(0, data.count);
-      if (data.data && typeof data.data.count === "number") return Math.max(0, data.data.count);
-      throw new Error("Bad payload");
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const res = await fetch(`https://api.counterapi.dev/v1/${COUNTER_NS}/${path}?t=${Date.now()}`, {
+          cache: "no-store",
+          signal: controller.signal
+        });
+        if (!res.ok) throw new Error("Counter failed");
+        const data = await res.json();
+        if (typeof data.count === "number") return Math.max(0, data.count);
+        if (data.data && typeof data.data.count === "number") return Math.max(0, data.data.count);
+        throw new Error("Bad payload");
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
-    async function syncCounters() {
-      let views = Number(localStorage.getItem("jj_local_views_v1") || "0");
-      let hearts = Number(localStorage.getItem("jj_local_hearts_v1") || "0");
-
+    async function refreshBothCounters(incrementView = false) {
       try {
+        const viewsPromise = incrementView
+          ? counterApi(`${VIEW_KEY}/up`)
+          : counterApi(VIEW_KEY);
         const [v, h] = await Promise.all([
-          counterApi(`${VIEW_KEY}/up`),
+          viewsPromise,
           counterApi(HEART_KEY)
         ]);
-        views = v;
-        hearts = h;
-        localStorage.setItem("jj_local_views_v1", String(views));
-        localStorage.setItem("jj_local_hearts_v1", String(hearts));
+        viewsPill.textContent = `Views: ${v}`;
+        heartCountEl.textContent = String(h);
+        return true;
       } catch (_) {
-        views += 1;
-        localStorage.setItem("jj_local_views_v1", String(views));
+        return false;
       }
-
-      viewsPill.textContent = `Views: ${views}`;
-      heartCountEl.textContent = String(hearts);
-      setHeartUi(localStorage.getItem(HEARTED_KEY) === "1");
     }
 
-    syncCounters();
+    async function startCounters() {
+      setHeartUi(localStorage.getItem(HEARTED_KEY) === "1");
+      const ok = await refreshBothCounters(true);
+      if (!ok) {
+        viewsPill.textContent = "Views: —";
+        heartCountEl.textContent = "—";
+      }
+    }
+
+    startCounters();
+
+    // Kapag binalikan ang tab sa phone, i-sync ang pinakabagong bilang mula sa server
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        refreshBothCounters(false);
+      }
+    });
 
     heartBtn.addEventListener("click", async () => {
+      if (busyHeart) return;
+      busyHeart = true;
+
       const currentlyHearted = localStorage.getItem(HEARTED_KEY) === "1";
       const nextHearted = !currentlyHearted;
-
-      localStorage.setItem(HEARTED_KEY, nextHearted ? "1" : "0");
-      setHeartUi(nextHearted);
-      if (nextHearted) {
-        triggerBlinkChime();
-      }
-
-      const currentCount = Number(heartCountEl.textContent || "0");
-      let optimisticCount = nextHearted ? currentCount + 1 : Math.max(0, currentCount - 1);
-      heartCountEl.textContent = String(optimisticCount);
-      localStorage.setItem("jj_local_hearts_v1", String(optimisticCount));
+      const actionPath = nextHearted ? `${HEART_KEY}/up` : `${HEART_KEY}/down`;
 
       try {
-        const actionPath = nextHearted ? `${HEART_KEY}/up` : `${HEART_KEY}/down`;
-        const syncedCount = await counterApi(actionPath);
-        heartCountEl.textContent = String(syncedCount);
-        localStorage.setItem("jj_local_hearts_v1", String(syncedCount));
-      } catch (_) {}
+        const updatedCount = await counterApi(actionPath);
+        localStorage.setItem(HEARTED_KEY, nextHearted ? "1" : "0");
+        setHeartUi(nextHearted);
+        heartCountEl.textContent = String(updatedCount);
+        if (nextHearted) {
+          triggerBlinkChime();
+        }
+      } catch (_) {
+        // Hindi binabago ang lokal na state kung pumalya ang server request para hindi mag-out-of-sync
+      } finally {
+        busyHeart = false;
+      }
     });
 
     enterBtn.addEventListener("click", () => {
