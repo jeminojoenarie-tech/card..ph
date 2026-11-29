@@ -527,7 +527,6 @@
 
   <script>
     const SPOTIFY_TRACK_ID = "2G3Tmfv1s1CP8nsdzVoEJw";
-    // Bagong namespace para magsimula nang malinis sa 0 at hindi maghalo sa lumang test values
     const COUNTER_NS = "jeminojoenarie_jj_card_clean_v2";
     const VIEW_KEY = "views";
     const HEART_KEY = "hearts";
@@ -638,7 +637,13 @@
 
     startCounters();
 
-    // Kapag binalikan ang tab sa phone, i-sync ang pinakabagong bilang mula sa server
+    // Auto-sync tuwing 4 segundo kapag nakikita ang tab para mabilis magtugma across devices
+    setInterval(() => {
+      if (document.visibilityState === "visible" && !busyHeart) {
+        refreshBothCounters(false);
+      }
+    }, 4000);
+
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
         refreshBothCounters(false);
@@ -662,7 +667,6 @@
           triggerBlinkChime();
         }
       } catch (_) {
-        // Hindi binabago ang lokal na state kung pumalya ang server request para hindi mag-out-of-sync
       } finally {
         busyHeart = false;
       }
